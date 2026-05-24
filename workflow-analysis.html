@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Workflow Analysis — Notion</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Syne:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #1a1916;
+    --muted: #6b6861;
+    --faint: #e8e6e1;
+    --paper: #faf9f7;
+    --accent: #c84b2f;
+    --accent-light: #fdf0ed;
+    --notion-bg: #ffffff;
+    --notion-sidebar: #f7f7f5;
+    --notion-text: #37352f;
+    --notion-muted: #9b9a97;
+    --notion-border: #e9e9e8;
+    --notion-blue: #2383e2;
+    --notion-tag: #f1efeb;
+  }
+
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 60px 48px 100px;
+  }
+
+  /* Header */
+  .header {
+    border-bottom: 1px solid var(--faint);
+    padding-bottom: 40px;
+    margin-bottom: 52px;
+  }
+
+  .product-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--ink);
+    color: white;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    padding: 4px 12px;
+    border-radius: 2px;
+    margin-bottom: 20px;
+  }
+
+  .notion-dot {
+    width: 8px;
+    height: 8px;
+    background: white;
+    border-radius: 2px;
+  }
+
+  h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 42px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-bottom: 12px;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Sections */
+  .section {
+    margin-bottom: 56px;
+  }
+
+  .section-label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+
+  .section-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .rule {
+    flex: 1;
+    height: 1px;
+    background: var(--faint);
+  }
+
+  p {
+    color: #3a3832;
+    line-height: 1.75;
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  .highlight-box {
+    border-left: 2px solid var(--accent);
+    background: var(--accent-light);
+    padding: 14px 18px;
+    margin: 20px 0;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .highlight-box p {
+    font-size: 14px;
+    color: #5a2010;
+    line-height: 1.6;
+  }
+
+  .highlight-box strong {
+    font-weight: 600;
+    color: var(--accent);
+  }
+
+  /* Screenshots grid */
+  .screenshots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .screenshots .wide {
+    grid-column: 1 / -1;
+  }
+
+  .screenshot-wrap {
+    border: 1px solid var(--faint);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .screenshot-caption {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-left: 2px;
+  }
+
+  /* Notion mock UI */
+  .notion-chrome {
+    background: #f0eeea;
+    padding: 8px 10px 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .notion-dot-r { width: 10px; height: 10px; border-radius: 50%; background: #fc605b; }
+  .notion-dot-y { width: 10px; height: 10px; border-radius: 50%; background: #fdbc40; }
+  .notion-dot-g { width: 10px; height: 10px; border-radius: 50%; background: #35cd4b; }
+
+  .notion-urlbar {
+    flex: 1;
+    background: white;
+    border-radius: 4px;
+    height: 18px;
+    margin-left: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+  }
+
+  .notion-url-text {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: #aaa;
+  }
+
+  .notion-app {
+    display: flex;
+    background: white;
+  }
+
+  .notion-sidebar {
+    width: 220px;
+    background: var(--notion-sidebar);
+    padding: 12px 0;
+    border-right: 1px solid var(--notion-border);
+    flex-shrink: 0;
+  }
+
+  .sidebar-workspace {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--notion-text);
+    margin-bottom: 4px;
+  }
+
+  .workspace-icon {
+    width: 20px;
+    height: 20px;
+    background: var(--ink);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .workspace-icon span {
+    color: white;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 14px;
+    font-size: 13px;
+    color: var(--notion-text);
+    cursor: pointer;
+  }
+
+  .sidebar-item:hover, .sidebar-item.active {
+    background: rgba(0,0,0,0.04);
+  }
+
+  .sidebar-icon {
+    font-size: 13px;
+    width: 18px;
+    text-align: center;
+  }
+
+  .sidebar-section {
+    font-size: 11px;
+    color: var(--notion-muted);
+    padding: 8px 14px 3px;
+    letter-spacing: 0.05em;
+  }
+
+  .notion-content {
+    flex: 1;
+    padding: 24px 32px;
+    min-height: 260px;
+    overflow: hidden;
+  }
+
+  .notion-page-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: var(--notion-text);
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+
+  .notion-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--notion-border);
+  }
+
+  .toolbar-btn {
+    width: 26px;
+    height: 22px;
+    background: none;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--notion-muted);
+  }
+
+  .toolbar-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--notion-border);
+    margin: 0 2px;
+  }
+
+  .notion-block {
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: var(--notion-text);
+    line-height: 1.6;
+  }
+
+  .notion-block.h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 18px;
+    margin-bottom: 6px;
+  }
+
+  .notion-block.h3 {
+    font-size: 14px;
+    font-weight: 600;
+    margin-top: 12px;
+    margin-bottom: 4px;
+    color: var(--notion-muted);
+  }
+
+  .notion-block.checkbox {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .checkbox-box {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid var(--notion-muted);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+
+  .notion-block.bullet {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    padding-left: 4px;
+  }
+
+  .bullet-dot {
+    width: 5px;
+    height: 5px;
+    background: var(--notion-muted);
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+
+  .notion-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 14px;
+    background: var(--notion-blue);
+    vertical-align: middle;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+
+  .notion-tag {
+    display: inline-flex;
+    align-items: center;
+    background: var(--notion-tag);
+    border-radius: 3px;
+    padding: 1px 6px;
+    font-size: 12px;
+    color: var(--notion-muted);
+  }
+
+  /* Problem callout */
+  .problem-callout {
+    display: flex;
+    gap: 14px;
+    background: #fff8f7;
+    border: 1px solid #f5cdc7;
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin: 24px 0;
+    align-items: flex-start;
+  }
+
+  .problem-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .problem-text {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #5a2010;
+  }
+
+  .problem-text strong {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+    color: var(--accent);
+  }
+
+  /* Steps */
+  .step-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 24px 0;
+    position: relative;
+  }
+
+  .step-flow::before {
+    content: '';
+    position: absolute;
+    left: 16px;
+    top: 32px;
+    bottom: 32px;
+    width: 1px;
+    background: var(--faint);
+  }
+
+  .step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 12px 0;
+    position: relative;
+  }
+
+  .step-item.problem-step .step-num {
+    background: var(--accent);
+    color: white;
+    border-color: var(--accent);
+  }
+
+  .step-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1px solid var(--faint);
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-body {
+    padding-top: 6px;
+  }
+
+  .step-label {
+    font-weight: 500;
+    font-size: 14px;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .step-desc {
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* Improvement panel */
+  .improvement-panel {
+    background: white;
+    border: 1px solid var(--faint);
+    border-radius: 8px;
+    padding: 28px 32px;
+    margin: 24px 0;
+  }
+
+  .improvement-panel h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .before-after {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .ba-col {
+    border-radius: 6px;
+    padding: 14px 16px;
+  }
+
+  .ba-col.before {
+    background: #fdf6f5;
+    border: 1px solid #f5cdc7;
+  }
+
+  .ba-col.after {
+    background: #f0f7ee;
+    border: 1px solid #c5dfc0;
+  }
+
+  .ba-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+    font-weight: 500;
+  }
+
+  .ba-col.before .ba-label { color: var(--accent); }
+  .ba-col.after .ba-label { color: #2a7a1f; }
+
+  .ba-col ul {
+    list-style: none;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+
+  .ba-col ul li::before {
+    margin-right: 6px;
+  }
+
+  .ba-col.before ul li::before { content: '—'; color: var(--accent); }
+  .ba-col.after ul li::before { content: '✓'; color: #2a7a1f; }
+
+  /* Notion mock with button */
+  .notion-extract-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    margin: 12px 0 4px;
+  }
+
+  .notion-extract-btn .btn-icon {
+    font-size: 13px;
+  }
+
+  /* Rejected idea */
+  .rejected {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 16px;
+    background: #f9f9f8;
+    border-radius: 6px;
+    border: 1px dashed var(--faint);
+    margin-top: 16px;
+  }
+
+  .rejected-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    background: var(--faint);
+    padding: 2px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .rejected p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* Task DB mock */
+  .task-db {
+    border: 1px solid var(--notion-border);
+    border-radius: 6px;
+    overflow: hidden;
+    font-size: 13px;
+    width: 100%;
+  }
+
+  .task-db-header {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    background: var(--notion-sidebar);
+    padding: 7px 12px;
+    border-bottom: 1px solid var(--notion-border);
+    font-size: 12px;
+    color: var(--notion-muted);
+    font-weight: 500;
+  }
+
+  .task-db-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--notion-border);
+    color: var(--notion-text);
+    align-items: center;
+  }
+
+  .task-db-row:last-child { border-bottom: none; }
+
+  .status-pill {
+    display: inline-block;
+    border-radius: 3px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .status-todo { background: #f1efeb; color: #787672; }
+  .status-doing { background: #e7f3fb; color: #2383e2; }
+
+  .assignee-bubble {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    font-weight: 600;
+    color: white;
+  }
+
+  .footer-rule {
+    border: none;
+    border-top: 1px solid var(--faint);
+    margin: 52px 0 28px;
+  }
+
+  .footer-text {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+
+  .word-count {
+    float: right;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="product-pill">
+      <div class="notion-dot"></div>
+      NOTION
+    </div>
+    <h1>The copy-paste <em>gap</em> in meeting notes</h1>
+    <p class="subtitle">Product workflow analysis &nbsp;·&nbsp; Application exercise</p>
+  </div>
+
+  <!-- Section 1: Workflow Description -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">01</span>
+      <span class="section-title">The workflow</span>
+      <div class="rule"></div>
+    </div>
+
+    <p>Notion is my primary workspace for meeting notes. The typical workflow: create a new page per meeting, write freeform notes during the call, then extract action items at the end and add them as tasks in a linked database. This loop runs several times a week across team standups, client calls, and planning sessions.</p>
+
+    <div class="step-flow">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-label">Create a meeting note page</div>
+          <div class="step-desc">Open Notion, create a new page from the weekly template</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-label">Write freeform notes during the call</div>
+          <div class="step-desc">Capture discussion points, decisions, blockers</div>
+        </div>
+      </div>
+      <div class="step-item problem-step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-label">Manually re-enter action items as tasks</div>
+          <div class="step-desc">Re-read notes, open task database, type each task one by one — the problem step</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-label">Assign owners and due dates</div>
+          <div class="step-desc">Tag teammates, set deadlines based on what was agreed in the call</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Screenshots -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">02</span>
+      <span class="section-title">Workflow screenshots</span>
+      <div class="rule"></div>
+    </div>
+
+    <!-- Screenshot 1: Meeting notes page -->
+    <div class="screenshot-wrap wide" style="margin-bottom: 16px;">
+      <div class="notion-chrome">
+        <div class="notion-dot-r"></div>
+        <div class="notion-dot-y"></div>
+        <div class="notion-dot-g"></div>
+        <div class="notion-urlbar"><span class="notion-url-text">notion.so / Team Workspace / Weekly Sync — May 21</span></div>
+      </div>
+      <div class="notion-app">
+        <div class="notion-sidebar">
+          <div class="sidebar-workspace">
+            <div class="workspace-icon"><span>TW</span></div>
+            Team Workspace
+          </div>
+          <div class="sidebar-section">FAVOURITES</div>
+          <div class="sidebar-item active"><span class="sidebar-icon">📋</span> Weekly Sync — May 21</div>
+          <div class="sidebar-item"><span class="sidebar-icon">🗄</span> Task Database</div>
+          <div class="sidebar-item"><span class="sidebar-icon">📁</span> Projects</div>
+          <div class="sidebar-section">SHARED</div>
+          <div class="sidebar-item"><span class="sidebar-icon">📅</span> Sprint Board</div>
+          <div class="sidebar-item"><span class="sidebar-icon">📊</span> Roadmap</div>
+        </div>
+        <div class="notion-content">
+          <div class="notion-page-title">📋 Weekly Sync — May 21</div>
+          <div class="notion-block h3">Attendees</div>
+          <div class="notion-block bullet"><div class="bullet-dot"></div><span>Sarah, Marcus, Priya, Dev (me)</span></div>
+          <div class="notion-block h2">Discussion</div>
+          <div class="notion-block bullet"><div class="bullet-dot"></div><span>API rate limits hitting production — need fix by Friday</span></div>
+          <div class="notion-block bullet"><div class="bullet-dot"></div><span>Dashboard redesign approved — Sarah owns mockups</span></div>
+          <div class="notion-block bullet"><div class="bullet-dot"></div><span>Marcus to review auth PR before EOD tomorrow</span></div>
+          <div class="notion-block h2">Action items</div>
+          <div class="notion-block checkbox"><div class="checkbox-box"></div><span>Fix rate limiter — Dev, by May 24</span></div>
+          <div class="notion-block checkbox"><div class="checkbox-box"></div><span>Design mockups v1 — Sarah, by May 28</span></div>
+          <div class="notion-block checkbox"><div class="checkbox-box"></div><span>Review auth PR — Marcus, by May 22<span class="notion-cursor"></span></span></div>
+        </div>
+      </div>
+    </div>
+    <p class="screenshot-caption">Fig. 1 — Meeting notes page with action items written inline at the end of the call</p>
+
+    <!-- Screenshots 2 & 3 -->
+    <div class="screenshots" style="margin-top: 20px;">
+      <!-- Screenshot 2: The friction point — empty task DB -->
+      <div>
+        <div class="screenshot-wrap">
+          <div class="notion-chrome">
+            <div class="notion-dot-r"></div>
+            <div class="notion-dot-y"></div>
+            <div class="notion-dot-g"></div>
+            <div class="notion-urlbar"><span class="notion-url-text">notion.so / Task Database</span></div>
+          </div>
+          <div style="background: white; padding: 20px 24px; min-height: 230px;">
+            <div style="font-size: 20px; font-family: 'DM Serif Display', serif; color: var(--notion-text); margin-bottom: 14px;">🗄 Task Database</div>
+            <div class="task-db-header">
+              <div>Name</div><div>Status</div><div>Owner</div><div>Due</div>
+            </div>
+            <div class="task-db-row">
+              <div style="color: var(--notion-muted); font-style: italic; grid-column: 1/-1; text-align: center; padding: 18px 0; font-size: 13px;">+ New page</div>
+            </div>
+            <div style="margin-top: 16px; display: flex; align-items: center; gap: 8px;">
+              <div style="font-size: 12px; color: var(--notion-muted);">↑ Switching tabs to copy each task manually</div>
+            </div>
+          </div>
+        </div>
+        <p class="screenshot-caption">Fig. 2 — Empty task database — user must switch context and re-type each item</p>
+      </div>
+
+      <!-- Screenshot 3: After manually entering -->
+      <div>
+        <div class="screenshot-wrap">
+          <div class="notion-chrome">
+            <div class="notion-dot-r"></div>
+            <div class="notion-dot-y"></div>
+            <div class="notion-dot-g"></div>
+            <div class="notion-urlbar"><span class="notion-url-text">notion.so / Task Database</span></div>
+          </div>
+          <div style="background: white; padding: 20px 24px; min-height: 230px;">
+            <div style="font-size: 20px; font-family: 'DM Serif Display', serif; color: var(--notion-text); margin-bottom: 14px;">🗄 Task Database</div>
+            <div class="task-db-header">
+              <div>Name</div><div>Status</div><div>Owner</div><div>Due</div>
+            </div>
+            <div class="task-db-row">
+              <div>Fix rate limiter</div>
+              <div><span class="status-pill status-doing">In progress</span></div>
+              <div><div class="assignee-bubble" style="background:#c84b2f">D</div></div>
+              <div style="font-size: 12px; color: var(--notion-muted);">May 24</div>
+            </div>
+            <div class="task-db-row">
+              <div>Design mockups v1</div>
+              <div><span class="status-pill status-todo">Not started</span></div>
+              <div><div class="assignee-bubble" style="background:#2383e2">S</div></div>
+              <div style="font-size: 12px; color: var(--notion-muted);">May 28</div>
+            </div>
+            <div class="task-db-row">
+              <div>Review auth PR</div>
+              <div><span class="status-pill status-todo">Not started</span></div>
+              <div><div class="assignee-bubble" style="background:#0f9b58">M</div></div>
+              <div style="font-size: 12px; color: var(--notion-muted);">May 22</div>
+            </div>
+          </div>
+        </div>
+        <p class="screenshot-caption">Fig. 3 — Task database after manual re-entry — ~4–6 min of duplicated effort per meeting</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: The Problem -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">03</span>
+      <span class="section-title">Where the problem occurs & why it matters</span>
+      <div class="rule"></div>
+    </div>
+
+    <p>The friction happens at <strong>step 3</strong>: the moment action items exist in the note but need to live in the task database. The user must context-switch to the database, manually retype each task, and re-assign the metadata (owner, due date) that was already stated in the notes. Nothing is transferred automatically.</p>
+
+    <div class="problem-callout">
+      <div class="problem-icon">⚠</div>
+      <div class="problem-text">
+        <strong>Why this matters</strong>
+        This isn't just slow — it's lossy. Action items written in casual note prose ("Sarah owns mockups by end of next week") don't map cleanly to structured fields. Users abbreviate or skip metadata when re-entering, and items written without immediate follow-up are often missed entirely. The tool that captured the agreement isn't the tool that tracks it.
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Proposed Improvement -->
+  <div class="section">
+    <div class="section-label">
+      <span class="section-num">04</span>
+      <span class="section-title">Proposed improvement</span>
+      <div class="rule"></div>
+    </div>
+
+    <div class="improvement-panel">
+      <h3>One-click "Extract to Tasks"</h3>
+      <p style="font-size: 14px; margin-bottom: 16px;">Add an <strong>Extract to Tasks</strong> button to meeting note pages. When clicked, Notion's AI scans the page and automatically creates linked task database entries — inferring the task name, owner (matched to a workspace member), and due date from natural-language context. The user reviews a preview, edits if needed, and confirms in a single step.</p>
+
+      <div style="background: var(--notion-sidebar); border-radius: 6px; padding: 16px 20px; margin: 16px 0;">
+        <div style="font-size: 13px; color: var(--notion-muted); margin-bottom: 8px;">Meeting note page toolbar (proposed)</div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="notion-extract-btn"><span class="btn-icon">✦</span> Extract to Tasks</button>
+          <span style="font-size: 12px; color: var(--notion-muted);">← Scans page, creates 3 tasks, opens review panel</span>
+        </div>
+      </div>
+
+      <div class="before-after">
+        <div class="ba-col before">
+          <div class="ba-label">BEFORE</div>
+          <ul>
+            <li>Switch to task database</li>
+            <li>Type each task manually</li>
+            <li>Re-assign owners + dates</li>
+            <li>~5 min per meeting</li>
+            <li>Items regularly missed</li>
+          </ul>
+        </div>
+        <div class="ba-col after">
+          <div class="ba-label">AFTER</div>
+          <ul>
+            <li>One click at end of call</li>
+            <li>AI extracts all items</li>
+            <li>Owners and dates inferred</li>
+            <li>&lt;30 seconds to confirm</li>
+            <li>Source note stays linked</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="rejected">
+      <span class="rejected-badge">REJECTED IDEA</span>
+      <p>I considered a <strong>weekly digest email</strong> that summarises all uncompleted action items from that week's notes. I rejected it because it's async — it doesn't reduce the friction at the moment of note-taking, and it adds an email to an already noisy inbox. The real fix must happen inside the workflow, not after it.</p>
+    </div>
+  </div>
+
+  <hr class="footer-rule">
+  <p class="footer-text">
+    Notion workflow analysis
+    <span class="word-count">~290 words</span>
+  </p>
+
+</div>
+</body>
+</html>
